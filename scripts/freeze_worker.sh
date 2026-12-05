@@ -78,3 +78,5 @@ test -x "$BIN"
 echo "worker: $BIN"
 "$BIN" --version
 "$BIN" --list-models
+# soxr must be inside the bundle, not just in the build interpreter.
+"$BIN" --check-resampler

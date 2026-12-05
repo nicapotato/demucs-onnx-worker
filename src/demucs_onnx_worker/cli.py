@@ -8,15 +8,15 @@ import sys
 import traceback
 from pathlib import Path
 
-from demucs_onnx.providers import resolve_providers
-
 from . import dml_state, errors, events
 from .device import device_name, gpu_name
 from .errors import CPU_HINT, GpuFailed, gpu_failed_message
 from .model_path import MODEL_NAME, executable_dir, find_model
+from .providers import resolve_worker_providers
+from .resampler import require_soxr
 from .separate import separate_file, sources
 
-VERSION = "0.1.4"
+VERSION = "0.1.6"
 
 
 def _batch_size(value: str) -> int | str:
@@ -64,11 +64,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--compile", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--write-workers", type=int, default=1)
     parser.add_argument("--prefetch-tracks", type=int, default=0, help="Accepted and ignored")
+    parser.add_argument(
+        "--decomb",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Subtract the 1024-sample frame-locked comb from each chunk (default: off)",
+    )
     parser.add_argument("--mp3", action="store_true", help="Write MP3 stems instead of WAV")
     parser.add_argument("--mp3-bitrate", type=int, default=128, help="MP3 bitrate (kbps)")
     parser.add_argument("--progress-json", action="store_true", help="JSON events on stdout")
     parser.add_argument("--offline", action="store_true", help="Accepted; never downloads")
     parser.add_argument("--list-models", action="store_true")
+    parser.add_argument(
+        "--check-resampler",
+        action="store_true",
+        help="Print the soxr version and exit; exit 1 when soxr is not in this build",
+    )
     parser.add_argument("-v", "--verbose", action="store_true")
     return parser
 
@@ -104,7 +115,7 @@ def _run(args: argparse.Namespace) -> int:
 
     events.emit("status", stage="loading_model", model=MODEL_NAME)
     model_path = find_model(executable_dir(sys.argv[0] if sys.argv else None), args.weights)
-    providers = CPU_ONLY if args.device == "cpu" else resolve_providers(args.providers)
+    providers = CPU_ONLY if args.device == "cpu" else resolve_worker_providers(args.providers)
     strict = args.device == "gpu"
     if strict and providers == CPU_ONLY:
         raise GpuFailed(
@@ -182,6 +193,7 @@ def _run(args: argparse.Namespace) -> int:
             mp3=args.mp3,
             bitrate_kbps=args.mp3_bitrate,
             overlap=args.overlap,
+            decomb=args.decomb,
             on_failure=on_failure,
         )
     return 0
@@ -201,12 +213,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.list_models:
         print(MODEL_NAME)
         return 0
+    if args.check_resampler:
+        try:
+            print(f"soxr {require_soxr()}")
+        except Exception as exc:
+            print(f"demucs_onnx_worker: {_one_line(exc)}", file=sys.stderr)
+            return 1
+        return 0
     if not args.tracks:
         build_parser().print_help(sys.stderr)
         return 2
     _validate(args)
 
     try:
+        require_soxr()
         return _run(args)
     except Exception as exc:
         if isinstance(exc, GpuFailed):

@@ -1,6 +1,6 @@
 # demucs-onnx-worker
 
-Desktop worker for [demucs-ui-app](https://github.com/nicapotato/demucs-ui-app). It runs the published `htdemucs_6s` ONNX graph from [demucs-onnx](https://github.com/StemSplit/demucs-onnx) 0.3.4 and speaks the same CLI as the MLX and CUDA workers:
+Desktop worker for [demucs-ui-app](https://github.com/nicapotato/demucs-ui-app). It runs the published `htdemucs_6s` ONNX graph from [demucs-onnx](https://github.com/StemSplit/demucs-onnx) 0.3.5 and speaks the same CLI as the MLX and CUDA workers:
 
 ```text
 demucs_onnx_worker track.wav -n htdemucs_6s -o DIR --track-name NAME \
@@ -11,6 +11,11 @@ Stems land in `DIR/NAME/{drums,bass,other,vocals,guitar,piano}.mp3` (or `.wav`).
 
 Version: [`project.conf`](project.conf).
 
+Two flags are this worker's own:
+
+- `--decomb` subtracts the comb of steady tones (multiples of 43.07 Hz) that htdemucs leaves in each 7.8 s chunk, before the chunks are added together ([`decomb.py`](src/demucs_onnx_worker/decomb.py)). Off by default: the comb sits at -98 dBFS or lower in stems that are otherwise silent, and on full songs the flag lowers it by 10 to 12 dB. `scripts/comb_meter.py STEMS_DIR` measures it.
+- `--check-resampler` prints the soxr version and exits. Audio that is not 44.1 kHz is resampled with soxr; without it demucs-onnx would fall back to linear interpolation, so the worker refuses to start and the freeze scripts run this check against the frozen binary.
+
 ## What one build covers
 
 The execution provider is whichever ONNX Runtime wheel was frozen into that build. `auto` picks the best provider that wheel actually contains, and falls back to CPU if the GPU provider fails to load.
@@ -19,7 +24,7 @@ The execution provider is whichever ONNX Runtime wheel was frozen into that buil
 |---|---|---|---|
 | macOS arm64 | `onnxruntime` | CoreML | yes |
 | macOS x64 | `onnxruntime` | none | yes |
-| Windows x64 | `onnxruntime-directml` 1.24.4 | DirectML (NVIDIA, AMD, Intel) | yes |
+| Windows x64 | `onnxruntime-directml` 1.24.4 | DirectML (NVIDIA, AMD, Intel); this build forces it when `auto` would skip it (demucs-onnx 0.3.5+) | yes |
 | Linux x64 | `onnxruntime` | none | yes |
 | Linux x64, `DEMUCS_ONNX_GPU=1` | `onnxruntime-gpu` | CUDA | yes |
 

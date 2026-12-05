@@ -18,6 +18,7 @@ from demucs_onnx._hub import MODEL_REGISTRY
 from demucs_onnx.inference import N_CHANNELS, N_SAMPLES, SAMPLE_RATE
 
 from .chunking import chunk_count, chunk_span, transition_window
+from .decomb import subtract_comb
 from .device import device_name
 from .errors import CPU_HINT, GpuFailed, describe, gpu_failed_message
 from .events import emit
@@ -151,9 +152,13 @@ def separate_array(
     mix: np.ndarray,
     *,
     overlap: float = 0.25,
+    decomb: bool = False,
     on_chunk=None,
 ) -> dict[str, np.ndarray]:
     """Run overlap-add. ``mix`` is float32 ``(2, samples)`` at 44.1 kHz.
+
+    ``decomb`` subtracts each chunk's frame-locked comb (see :mod:`.decomb`) before
+    the chunks are added together.
 
     GPU sessions get every chunk checked (:func:`check_stems`): some drivers / older
     cards run the graph "successfully" and return noise or a constant tone."""
@@ -179,6 +184,9 @@ def separate_array(
         stems = session.run(["stems"], {"mix": tensor})[0][0]
         if verify:
             check_stems(stems[:, :, :chunk_len], mix[:, start:end], index)
+        if decomb:
+            # On the whole padded chunk: the comb runs through the padding too.
+            stems = subtract_comb(stems)
         for row, name in enumerate(stem_names):
             out[name][:, start:end] += stems[row, :, :chunk_len] * fade
         weight[start:end] += fade
@@ -200,6 +208,7 @@ def separate_file(
     mp3: bool,
     bitrate_kbps: int,
     overlap: float = 0.25,
+    decomb: bool = False,
     on_failure: tp.Callable[[ort.InferenceSession, Exception], ort.InferenceSession | None]
     | None = None,
 ) -> ort.InferenceSession:
@@ -224,7 +233,9 @@ def separate_file(
 
     while True:
         try:
-            stems = separate_array(session, mix, overlap=overlap, on_chunk=on_chunk)
+            stems = separate_array(
+                session, mix, overlap=overlap, decomb=decomb, on_chunk=on_chunk
+            )
             break
         except Exception as exc:
             replacement = on_failure(session, exc) if on_failure is not None else None

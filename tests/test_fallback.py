@@ -148,7 +148,7 @@ def fake_cli(tmp_path, monkeypatch, fake_audio):
     monkeypatch.setenv("DEMUCS_ONNX_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.delenv(dml_state.ENV, raising=False)
     monkeypatch.setattr(cli, "find_model", lambda _d, _w: model)
-    monkeypatch.setattr(cli, "resolve_providers", lambda _p: list(DML))
+    monkeypatch.setattr(cli, "resolve_worker_providers", lambda _p: list(DML))
     monkeypatch.setattr(cli, "gpu_name", lambda d: GPU if d == "dml" else None)
     opened: list[str] = []
 
@@ -244,7 +244,7 @@ def test_device_gpu_ignores_remembered_cpu(fake_cli, capsys) -> None:
 
 def test_device_gpu_without_gpu_provider(fake_cli, monkeypatch, capsys) -> None:
     argv, opened = fake_cli
-    monkeypatch.setattr(cli, "resolve_providers", lambda _p: list(separate.CPU_ONLY))
+    monkeypatch.setattr(cli, "resolve_worker_providers", lambda _p: list(separate.CPU_ONLY))
     try:
         assert cli.main([*argv, "--device", "gpu"]) == 1
     finally:

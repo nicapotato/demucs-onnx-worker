@@ -84,3 +84,6 @@ if (-not (Test-Path $Bin)) { Write-Error "missing $Bin" }
 Write-Host "worker: $Bin"
 & $Bin --version
 & $Bin --list-models
+# soxr must be inside the bundle, not just in the build interpreter.
+& $Bin --check-resampler
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

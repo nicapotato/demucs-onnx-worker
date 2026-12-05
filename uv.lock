@@ -146,7 +146,7 @@ wheels = [
 
 [[package]]
 name = "demucs-onnx"
-version = "0.3.4"
+version = "0.3.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "huggingface-hub" },
@@ -156,18 +156,19 @@ dependencies = [
     { name = "soxr" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7d/77/b7c686bcb62ca25c8a840dd76a199a72f8e174135ebeb0cccd99f662fc9a/demucs_onnx-0.3.4.tar.gz", hash = "sha256:bb1ba1a90b77e75b1061bdeaf94ecfcba9cb666fba21bf33b9f000fb2a053de3", size = 90431 }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/5a/d892274bdbcd9cfe71f1f91943edaa602cadae1e322caf97252cf2f11089/demucs_onnx-0.3.5.tar.gz", hash = "sha256:4127f85e9447a185358716ca82f3763535fb697da5d3cd1466244e94de042d40", size = 92154 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6b/ef/127da31f43c527c4c24a80770b93c8a6b340f97a8f2a118829f4ad54a6b8/demucs_onnx-0.3.4-py3-none-any.whl", hash = "sha256:9232ad4ca4d5ebf150bb7a884bb1565602f7d4c8065aac9fc616df3126c294a6", size = 58748 },
+    { url = "https://files.pythonhosted.org/packages/c1/f4/13e076701216e8ec72d5078c717bbd1b0fdd40aa6e2fbf7d52c858790501/demucs_onnx-0.3.5-py3-none-any.whl", hash = "sha256:a08402aeaea1782249eca26d5556644a396c041e3c7f567bb7c8d1e9bf8e3cf1", size = 59394 },
 ]
 
 [[package]]
 name = "demucs-onnx-worker"
-version = "0.1.4"
+version = "0.1.6"
 source = { editable = "." }
 dependencies = [
     { name = "demucs-onnx" },
     { name = "lameenc" },
+    { name = "soxr" },
 ]
 
 [package.optional-dependencies]
@@ -185,13 +186,14 @@ freeze = [
 
 [package.metadata]
 requires-dist = [
-    { name = "demucs-onnx", specifier = "==0.3.4" },
+    { name = "demucs-onnx", specifier = "==0.3.5" },
     { name = "lameenc", specifier = ">=1.6" },
     { name = "onnx", marker = "extra == 'dev'", specifier = ">=1.17" },
     { name = "onnx", marker = "extra == 'dml'", specifier = ">=1.17" },
     { name = "pyinstaller", marker = "extra == 'freeze'", specifier = ">=6.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5" },
+    { name = "soxr", specifier = ">=0.3" },
 ]
 
 [[package]]

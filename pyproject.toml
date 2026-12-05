@@ -4,15 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "demucs-onnx-worker"
-version = "0.1.4"
+version = "0.1.6"
 description = "Desktop Demucs worker: htdemucs_6s via demucs-onnx, with the demucs-ui-app JSON CLI."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "nicapotato" }]
 dependencies = [
-  "demucs-onnx==0.3.4",
+  "demucs-onnx==0.3.5",
   "lameenc>=1.6",
+  # demucs-onnx falls back to linear interpolation without it; see resampler.py.
+  "soxr>=0.3",
 ]
 
 [project.optional-dependencies]
