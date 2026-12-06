@@ -4,11 +4,12 @@ from demucs_onnx_worker import providers
 from demucs_onnx_worker.separate import CPU_ONLY
 
 
-def test_auto_keeps_coreml_on_this_mac(monkeypatch) -> None:
+def test_auto_passes_through_non_cpu_choice(monkeypatch) -> None:
+    # Whatever demucs-onnx picked (CoreML on Mac, CUDA on Linux GPU, …) stays.
     monkeypatch.setattr(
-        providers.ort,
-        "get_available_providers",
-        lambda: ["CoreMLExecutionProvider", "CPUExecutionProvider"],
+        providers,
+        "_resolve",
+        lambda _spec: ["CoreMLExecutionProvider", "CPUExecutionProvider"],
     )
     assert providers.resolve_worker_providers("auto") == [
         "CoreMLExecutionProvider",
